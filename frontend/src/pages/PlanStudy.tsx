@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { message } from 'antd';
-import VideoPlayer from '../components/VideoPlayer';
+import VideoPlayer, { type VideoPlayerHandle } from '../components/VideoPlayer';
 import { getPlanDetail, getActivePlan, completeDay, type PlanDetail, type DailyTask } from '../api';
 
 const DAY_CONFIG: Record<string, {
@@ -53,6 +53,9 @@ export default function PlanStudy() {
     const [planDetail, setPlanDetail] = useState<PlanDetail | null>(null);
     const [loading, setLoading] = useState(true);
     const [completing, setCompleting] = useState(false);
+
+    // VideoPlayer ref
+    const videoPlayerRef = useRef<VideoPlayerHandle>(null);
 
     // 计时器状态
     const [timerRunning, setTimerRunning] = useState(false);
@@ -328,6 +331,7 @@ export default function PlanStudy() {
                 <div className="col-8">
                     <div className="video-container" style={{ marginBottom: 'var(--space-sm)' }}>
                         <VideoPlayer
+                            ref={videoPlayerRef}
                             src={plan.videoUrl}
                             subtitleSrc="/sample-subtitle.vtt"
                             startTime={currentTask.segmentStart}
@@ -336,7 +340,7 @@ export default function PlanStudy() {
                             subtitleLabel={showSubtitle ? 'BILINGUAL SUBTITLES' : undefined}
                         />
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', fontWeight: 700, color: 'var(--color-muted)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.85rem', fontWeight: 700, color: 'var(--color-muted)', marginBottom: 'var(--space-sm)' }}>
                         <span>
                             {currentTask.segmentStart != null && currentTask.segmentEnd != null
                                 ? `SEGMENT: ${formatTime(currentTask.segmentStart)} - ${formatTime(currentTask.segmentEnd)}`
@@ -345,6 +349,29 @@ export default function PlanStudy() {
                         <span>
                             {showSubtitle ? 'SUBTITLES: ON' : 'SUBTITLES: OFF'}
                         </span>
+                    </div>
+                    {/* 跳转片段开头/末尾按钮 */}
+                    <div style={{ display: 'flex', gap: '12px' }}>
+                        <button
+                            className="btn-outline"
+                            style={{ flex: 1, padding: '0.5rem', fontSize: '0.8rem', textAlign: 'center' }}
+                            onClick={() => {
+                                const jumpTo = currentTask.segmentStart != null ? currentTask.segmentStart : 0;
+                                videoPlayerRef.current?.seekTo(jumpTo);
+                            }}
+                        >
+                            ⏮ 片段开头
+                        </button>
+                        <button
+                            className="btn-outline"
+                            style={{ flex: 1, padding: '0.5rem', fontSize: '0.8rem', textAlign: 'center' }}
+                            onClick={() => {
+                                const jumpTo = currentTask.segmentEnd != null ? currentTask.segmentEnd : plan.durationSeconds;
+                                videoPlayerRef.current?.seekTo(jumpTo);
+                            }}
+                        >
+                            ⏭ 片段末尾
+                        </button>
                     </div>
                 </div>
             </div>

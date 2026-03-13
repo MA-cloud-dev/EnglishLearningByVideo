@@ -77,6 +77,24 @@ export interface CalendarResponse {
   days: CalendarDay[];
 }
 
+export interface HistoryPlanSummary {
+  id: number;
+  videoUrl: string;
+  videoTitle: string;
+  durationSeconds: number;
+  status: 'COMPLETED' | 'CANCELLED';
+  startDate: string | null;
+  endDate: string | null;
+  createdAt: string;
+  completedDays: number;
+  totalDays: number;
+}
+
+export interface HistoryPlanDetail {
+  plan: HistoryPlanSummary;
+  tasks: DailyTask[];
+}
+
 /** 创建学习计划 */
 export const createPlan = (data: CreatePlanRequest) =>
   api.post<StudyPlan>('/plan', data);
@@ -104,6 +122,18 @@ export const cancelPlan = (id: number) =>
 /** 获取日历数据 */
 export const getCalendarData = (yearMonth: string) =>
   api.get<CalendarResponse>(`/plan/calendar`, { params: { yearMonth } });
+
+/** 获取历史计划列表 */
+export const getHistoryPlans = () =>
+  api.get<HistoryPlanSummary[]>('/history/plans');
+
+/** 获取历史计划详情 */
+export const getHistoryPlanDetail = (id: number) =>
+  api.get<HistoryPlanDetail>(`/history/plans/${id}`);
+
+/** 删除历史计划 */
+export const deleteHistoryPlan = (id: number) =>
+  api.delete<{ message: string }>(`/history/plans/${id}`);
 
 /** 登录接口 */
 export const login = (data: { username: string; password: string }) =>

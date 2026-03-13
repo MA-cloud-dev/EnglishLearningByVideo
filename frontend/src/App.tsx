@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate, NavLink, useNavigate, useLocati
 import { ConfigProvider, theme } from 'antd';
 import PlanCreate from './pages/PlanCreate';
 import PlanStudy from './pages/PlanStudy';
+import History from './pages/History';
 import Login from './pages/Login';
 import './App.css';
 
@@ -76,6 +77,7 @@ export default function App() {
           <div className="nav-center">
             <NavLink to="/plan/create" className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}>My Plan</NavLink>
             <NavLink to="/plan/study/active" className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}>Study Room</NavLink>
+            <NavLink to="/history" className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}>History</NavLink>
           </div>
           <NavRight />
         </nav>
@@ -85,6 +87,8 @@ export default function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/plan/create" element={<RequireAuth><PlanCreate /></RequireAuth>} />
             <Route path="/plan/study/:id" element={<RequireAuth><PlanStudy /></RequireAuth>} />
+            <Route path="/plan/study/active" element={<RequireAuth><PlanStudy /></RequireAuth>} />
+            <Route path="/history" element={<RequireAuth><History /></RequireAuth>} />
             <Route path="*" element={<Navigate to="/plan/create" replace />} />
           </Routes>
         </main>
